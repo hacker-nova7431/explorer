@@ -1,7 +1,7 @@
 <% content_for :header, t('headers.address', network: params['network']['name'], address: @address).html_safe %>
 <script>
     var query1 = new widgets.query(`
-      query($network: EthereumNetwork!, $currency: String!, $address: String!, $from: ISO8601DateTime!, $till: ISO8601DateTime!){
+      query($network: EthereumNetwork!, $currency: String!, $address: String!, $from: ISO8601DateTime, $till: ISO8601DateTime){
       ethereum(network: $network) {
         transfers(from: $from, till: $till){
             sum_in: amount(calculate: sum,
@@ -19,7 +19,7 @@
                 sender: {address: $address}
             )
             date{
-              day: date(format: "%Y-%m-%d")
+              month: date(format: "%Y-%m")
             }
           }
       }
@@ -27,7 +27,7 @@
     `);
 
     var query2 = new widgets.query(`
-    query($network: EthereumNetwork!, $address: String!, $from: ISO8601DateTime!, $till: ISO8601DateTime!){
+    query($network: EthereumNetwork!, $address: String!, $from: ISO8601DateTime, $till: ISO8601DateTime){
       ethereum(network: $network) {
         smartContractCalls(from: $from, till: $till){
               count(
@@ -35,7 +35,7 @@
                 caller: {address: $address}
               )
               date {
-                day: date(format: "%Y-%m-%d")
+                month: date(format: "%Y-%m")
               }
             }
 
@@ -43,7 +43,7 @@
     }
     `);
     var query3 = new widgets.query(`
-    query($network: EthereumNetwork!, $address: String!, $from: ISO8601DateTime!, $till: ISO8601DateTime!, $limit: Int!, $offset: Int!){
+    query($network: EthereumNetwork!, $address: String!, $from: ISO8601DateTime, $till: ISO8601DateTime, $limit: Int!, $offset: Int!){
       ethereum(network: $network) {
         transfers(from: $from, till: $till, options: {limit: $limit, offset: $offset}){
             sum_in: amount(calculate: sum,
@@ -68,7 +68,7 @@
     `);
 
     var query4 = new widgets.query(`
-    query($network: EthereumNetwork!, $address: String!, $from: ISO8601DateTime!, $till: ISO8601DateTime!, $limit: Int!, $offset: Int!){
+    query($network: EthereumNetwork!, $address: String!, $from: ISO8601DateTime, $till: ISO8601DateTime, $limit: Int!, $offset: Int!){
       ethereum(network: $network) {
         smartContractCalls(from: $from, till: $till, options: {limit: $limit, offset: $offset}) {
           count(caller: {address: $address}, uniq:calls)
@@ -91,15 +91,15 @@
 <div class="row">
   <div class="col col-lg-6 mb-4">
     <div class="card">
-      <div class="card-header">Transactions by Time</div>
+      <div class="card-header"><%= t('widgets.headers.transaction_by_time') %></div>
       <div class="card-body">
         <div id="transfers_timegraph"><%= t('loading') %></div>
       </div>
     </div>
   </div>
   <div class="col col-lg-6 mb-4">
-    <div class="card <%= @theme == 'dark' ? ' bg-dark text-light' : '' %>">
-      <div class="card-header">Calls by Time</div>
+    <div class="card">
+      <div class="card-header"><%= t('widgets.headers.calls_by_time') %></div>
       <div class="card-body">
         <div id="calls_timegraph"><%= t('loading') %></div>
       </div>
@@ -108,16 +108,16 @@
 </div>
 <div class="row">
   <div class="col-lg-6 mb-4">
-    <div class="card <%= @theme == 'dark' ? ' bg-dark text-light' : '' %>">
-      <div class="card-header">Currencies sent/received</div>
+    <div class="card">
+      <div class="card-header"><%= t('widgets.headers.currencies_sent_received') %></div>
       <div class="card-body">
         <div id="transfers_by_currencies"><%= t('loading') %></div>
       </div>
     </div>
   </div>
   <div class="col-lg-6 mb-4">
-    <div class="card <%= @theme == 'dark' ? ' bg-dark text-light' : '' %>">
-      <div class="card-header">Calls smart contracts</div>
+    <div class="card">
+      <div class="card-header"><%= t('widgets.headers.calls_smart_contracts') %></div>
       <div class="card-body">
         <div id="calls_smart_contracts"><%= t('loading') %></div>
       </div>
@@ -151,19 +151,12 @@
     var cbt = new widgets.calls_by_time('#calls_timegraph', query2, 'ethereum.smartContractCalls');
     var tbc = new widgets.transfers_by_currencies('#transfers_by_currencies', query3, 'ethereum.transfers');
     var csc = new widgets.calls_smart_contracts('#calls_smart_contracts', query4, 'ethereum.smartContractCalls');
-    query1.request({network: '<%= params['network']['network'] %>', currency: '<%= params['network']['currency'] %>', address: '<%= @address %>', from: '<%= @from %>', till: '<%= @till %>'});
-    query2.request({network: '<%= params['network']['network'] %>', address: '<%= @address %>', from: '<%= @from %>', till: '<%= @till %>'});
-    query3.request({network: '<%= params['network']['network'] %>', address: '<%= @address %>', from: '<%= @from %>', till: '<%= @till %>', limit: 10});
-    query4.request({network: '<%= params['network']['network'] %>', address: '<%= @address %>', from: '<%= @from %>', till: '<%= @till %>', limit: 10});
+    query1.request({network: '<%= params['network']['network'] %>', currency: '<%= params['network']['currency'] %>', address: '<%= @address %>', from: <%= @from.html_safe %>, till: <%= @till.html_safe %>});
+    query2.request({network: '<%= params['network']['network'] %>', address: '<%= @address %>', from: <%= @from.html_safe %>, till: <%= @till.html_safe %>});
+    query3.request({network: '<%= params['network']['network'] %>', address: '<%= @address %>', from: <%= @from.html_safe %>, till: <%= @till.html_safe %>, limit: 10});
+    query4.request({network: '<%= params['network']['network'] %>', address: '<%= @address %>', from: <%= @from.html_safe %>, till: <%= @till.html_safe %>, limit: 10});
 
     rr.change(function(start, end, clear){
-        console.log(clear);
-        console.log(start);
-        console.log(end);
-        if (clear== 'clear'){
-            start = "2015-01-01";
-            end = "<%= Date.today.strftime("%F") %>"
-        }
         query1.request({from: start, till: end});
         query2.request({from: start, till: end});
         query3.request({from: start, till: end, limit: 10});
