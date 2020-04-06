@@ -11,6 +11,7 @@
 </div>
 
 <script>
+    $( document ).ready(function() {
 
         var query = new widgets.query(`
             query($network: EthereumNetwork!, $address: String!) {
@@ -31,24 +32,33 @@
             }`);
 
         query.request({ network: '<%= @network[:network] %>',
-                        address: '<%= @address %>'});
+            address: '<%= @address %>'});
 
         new widgets.text('#ethereum_address_description', query, 'ethereum.address', {
             dataOptions:
                 {
                     type: 'string',
                     renderCallback: function(item){
+                        if (item.smartContract){
+                            if (item.smartContract.currency){
+                                window.location.replace('<%= locale_path_prefix %><%= @network[:network] %>/token/'+'<%= @address %>');
+                            }else{
+                                window.location.replace('<%= locale_path_prefix %><%= @network[:network] %>/smart_contract/'+'<%= @address %>');
+                            }
+                        }
                         return '<%= t 'pages.address.description.part1', {address: @address} %> ' +
-                                (item.address.annotation ?
-                                    '<strong class="text-info">'+item.address.annotation+'</strong>' :
-                                    '<%= t 'pages.address.description.part3' %> ')+
-                                ' <%= t 'pages.address.description.part2', {network: @network[:name]} %><hr>' +
-                                ' <%= t 'pages.address.description.balance' %> ' +
-                                '<strong class="text-success">'+item.balance + ' <%= @network[:currency] %>'+ '</strong>';
+                            (item.address.annotation ?
+                                '<strong class="text-info">'+item.address.annotation+'</strong>' :
+                                '<%= t 'pages.address.description.part3' %> ')+
+                            ' <%= t 'pages.address.description.part2', {network: @network[:name]} %><hr>' +
+                            ' <%= t 'pages.address.description.balance' %> ' +
+                            '<strong class="text-success">'+item.balance + ' <%= @network[:currency] %>'+ '</strong>';
 
                     }
                 }
 
         });
+    });
+
 
 </script>
