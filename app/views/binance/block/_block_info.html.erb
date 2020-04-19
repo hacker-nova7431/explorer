@@ -18,7 +18,7 @@
 
       blocks(height: {is: $height}){
         timestamp {
-          iso8601
+          time (format: "%Y-%m-%d %H:%M:%S")
         }
 
         blockId
@@ -51,7 +51,7 @@
             renderData: function (data) {
                 item = data[0];
                 return !item ? [] : [
-                    {name: '<%= t('widgets.titles.timestamp') %>', value: item.timestamp.iso8601},
+                    {name: '<%= t('widgets.titles.timestamp') %>', value: item.timestamp.time},
                     {name: '<%= t('widgets.titles.validator') %>', value: item.validatorMoniker },
 
 
