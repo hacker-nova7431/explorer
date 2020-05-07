@@ -37,6 +37,7 @@
                             annotation
                           }
                           hash
+                          type
                           fee
 
                       }
@@ -59,18 +60,11 @@
                     urlCallbackName: 'block_path',
                     style: 'width: 80px;'
                 },
-
                 {
                     title: '<%= t('widgets.titles.tx_sender') %>',
                     type: 'string-ellipsis',
                     path: ['address.annotation','address.address'],
                     urlCallbackName: 'address_path'
-                },
-                {
-                    title: '<%= t('widgets.titles.hash') %>',
-                    type: 'string-ellipsis',
-                    path: 'hash',
-                    urlCallbackName: 'transaction_path'
                 },
 
                 {
@@ -78,6 +72,16 @@
                     type: 'amount',
                     path: 'fee',
                     style: 'width: 110px;'
+                },
+                {
+                    title: '<%= t('widgets.titles.transaction_type') %>',
+                    path: 'type',
+                },
+                {
+                    title: '<%= t('widgets.titles.hash') %>',
+                    type: 'string-ellipsis',
+                    path: 'hash',
+                    urlCallbackName: 'transaction_path'
                 },
             ]
         });
