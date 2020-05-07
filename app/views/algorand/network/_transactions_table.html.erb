@@ -38,7 +38,13 @@
                           }
                           hash
                           type
+                          subtype
                           fee
+
+                           currency {
+                            tokenId
+                            symbol
+                          }
 
                       }
                     }
@@ -76,6 +82,16 @@
                 {
                     title: '<%= t('widgets.titles.transaction_type') %>',
                     path: 'type',
+                },
+                {
+                    title: '<%= t('widgets.titles.transaction_subtype') %>',
+                    path: 'subtype',
+                },
+                {
+                    title: '<%= t('widgets.titles.currency') %>',
+                    type: 'string',
+                    path: 'currency.symbol',
+                    urlCallbackName: 'token_path'
                 },
                 {
                     title: '<%= t('widgets.titles.hash') %>',
