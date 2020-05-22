@@ -75,7 +75,7 @@
                 let _n = widgets.numeral;
 
                 let currencies = [<%= @currencies.collect{|cur| "{token_id:\"#{cur.token_id}\",symbol:\"#{cur.symbol}\",name:\"#{cur.name}\"}"}.join(',').html_safe %>];
-                let currency = (_.find(currencies,{token_id: query.variables.currency}) || currencies[0]).symbol;
+                let currency = (_.find(currencies,{token_id: query.variables.currency}) || currencies[0] || {symbol: '<%= params['network']['currency'] %>'}).symbol;
 
                 this.prepareNodes = function(nodes){
                     let prepareNode = function(node){
@@ -112,7 +112,7 @@
                                 arrows: 'to',
                                 label: label,
                                 color: {color: '<%= dark? ? 'silver' : 'grey' %>', highlight: '#ff5722'},
-                                font: {align: 'middle', multi: true, color: '<%= dark? ? 'white' : 'black' %>', strokeColor: '<%= dark? ? 'black' : 'white' %>'},
+                                font: {align: 'middle', multi: true, color: '<%= dark? ? 'white' : 'black' %>', strokeWidth: 4, strokeColor: '<%= dark? ? 'black' : 'white' %>'},
                                 smooth: true,
                                 width: width,
                                 select_type: 'select_transfers',
@@ -126,7 +126,7 @@
                                 arrows: 'to',
                                 label: label,
                                 color: {color: '<%= dark? ? 'white' : 'black' %>', highlight: '#ff5722'},
-                                font: {align: 'middle', multi: true, color: '<%= dark? ? 'white' : 'black' %>', strokeColor: '<%= dark? ? 'black' : 'white' %>'},
+                                font: {align: 'middle', multi: true, color: '<%= dark? ? 'white' : 'black' %>', strokeWidth: 4, strokeColor: '<%= dark? ? 'black' : 'white' %>'},
                                 smooth: true,
                                 width: width,
                                 select_type: 'select_transfers',
@@ -232,7 +232,7 @@
                         if(target.nodes.length>0){
                             let node = g.dataset.nodes.get(target.nodes[0]);
                             if(node.group!='system'){
-                                window.open('<%= locale_path_prefix %><%= @network[:network] %>'+'/address/<%= @address %>', '_blank');
+                                window.open('<%= locale_path_prefix %><%= @network[:network] %>/address/'+node.id, '_blank');
                             }
                         }
                     });
@@ -281,6 +281,22 @@
                         maxWidth: '60%'
                     });
                     graphDetalLevel.find('input').val(query.variables.limit);
+
+                    let val = $('<div style="width:40px;height:25px;position:absolute;border:1px solid black;background-color:<%= dark? ? "#434e57" : "white" %>;text-align:center"></div>');
+                    graphDetalLevel.find('input').on('mousedown', function(e){
+                        $('body').append(val);
+                        val.css({left: e.pageX-20, top: e.pageY-40});
+                        val.html($(this).val());
+                        $(this).on('mousemove', function(e){
+                            let it = $(this);
+                            val.css({left: e.pageX-20, top: e.pageY-40});
+                            val.html($(this).val());
+                        });
+                    }).on('mouseup', function(e){
+                        val.remove();
+                        $(this).off('mousemove');
+                    });
+
                     graphDetalLevel.find('input').on('change', function(){
                         let it = $(this);
                         // clearTimeout
@@ -387,7 +403,7 @@
         queryWithTimeRange(rr, query, <%= @from.html_safe %>,<%= @till.html_safe %>,{
             network: '<%= params['network']['network'] %>',
             address: '<%= @address %>',
-            currency: <%= @currencies.first && @currencies.first.token_id %>
+            currency: <%= @currencies.first && @currencies.first.token_id || 0 %>
         });
     });
 
