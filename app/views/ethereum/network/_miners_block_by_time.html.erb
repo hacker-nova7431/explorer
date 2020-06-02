@@ -1,15 +1,18 @@
 <div class="row">
-  <div class="col-12 col-lg-6 mb-4">
+  <div class="col-12 mb-4">
+    <span style="color:red; font-weight: bold"><%= t('tabs.network.miner_distrib.attention') %></span>
+  </div>
+  <div class="col-12 col-lg-12 mb-4">
     <div class="card">
-      <div class="card-header">Miners Block Count By Time</div>
+      <div class="card-header"><%= t('widgets.titles.miners_block_count_by_time') %></div>
       <div class="card-body">
         <div id="miners_block_count"><%= t('loading') %></div>
       </div>
     </div>
   </div>
-  <div class="col-12 col-lg-6 mb-4">
+  <div class="col-12 col-lg-12 mb-4">
     <div class="card">
-      <div class="card-header">Miners Block Reward By Time</div>
+      <div class="card-header"><%= t('widgets.titles.miners_block_reward_by_time') %></div>
       <div class="card-body">
         <div id="miners_block_amount"><%= t('loading') %></div>
       </div>
@@ -25,7 +28,7 @@
                                 $from: ISO8601DateTime,
                                 $till: ISO8601DateTime){
                     ethereum(network: $network){
-                      blocks(options:{desc: "count"},
+                      blocks(options:{asc: "date.date"},
                         date: {since: $from till: $till }
                         ) {
 
@@ -43,11 +46,11 @@
                   }`);
 
         new widgets.pivotChart('#miners_block_count', query, 'ethereum.blocks', {
-            title: 'Miners Block Count By Time',
+            title: '<%= t('widgets.titles.miners_block_count_by_time') %>',
             chartOptions: {
                 vAxes: {
                     '0': {
-                        title: 'Miners Block Count',
+                        title: '<%= t('widgets.titles.miners_block_count') %>',
                         viewWindow: { min: 0 }
                     }
                 },
@@ -56,7 +59,7 @@
                 isStacked: true
             },
             cols: [{
-                title: 'Miners',
+                title: '<%= t('widgets.headers.miners') %>',
                 path: ['address.annotation', 'address.address'],
                 metrics: [
                     {
@@ -67,19 +70,18 @@
             }],
             rows: [{
                 title: 'Date',
-                path: 'date.date',
-                sort: 'asc'
+                path: 'date.date'
             }],
             sort: {metric: 'Count', direction: 'desc', axis: 'col'},
             limit: {length: 10, other: true, axis: 'col'},
         });
 
         new widgets.pivotChart('#miners_block_amount', query, 'ethereum.blocks', {
-            title: 'Miners Block Reward By Time',
+            title: '<%= t('widgets.titles.miners_block_reward_by_time') %>',
             chartOptions: {
                 vAxes: {
                     '0': {
-                        title: 'Miners Block Reward',
+                        title: '<%= t('widgets.titles.miners_block_reward') %>',
                         viewWindow: { min: 0 }
                     }
                 },
@@ -88,7 +90,7 @@
                 isStacked: true
             },
             cols: [{
-                title: 'Miner',
+                title: '<%= t('widgets.headers.miners') %>',
                 path: ['address.annotation', 'address.address'],
                 metrics: [
                     {
@@ -99,13 +101,12 @@
             }],
             rows: [{
                 title: 'Date',
-                path: 'date.date',
-                sort: 'asc'
+                path: 'date.date'
             }],
             sort: {metric: 'Reward', direction: 'desc', axis: 'col'},
             limit: {length: 10, other: true, axis: 'col'},
         });
-
+        
         queryWithTimeRange(rr, query, <%= @from.html_safe %>,<%= @till.html_safe %>,{
             network: '<%= params['network']['network'] %>'
         });
