@@ -19,7 +19,7 @@
                                 $from: ISO8601DateTime,
                                 $till: ISO8601DateTime){
                         algorand{
-                          inbound: transfers(options:{desc: "amount", limit: $limit},
+                          inbound: coinpath(options:{desc: "amount", limit: $limit},
                             date: {since: $from till: $till },
                             receiver:{is: $address}
                             currency:{is: $currency}
@@ -36,15 +36,11 @@
 
                             amount
                             transfers: count
-                            txs: count(uniq: txs)
-
                           }
 
 
-                          outbound: transfers(options:{desc: "amount", limit: $limit},
+                          outbound: coinpath(options:{desc: "amount", limit: $limit},
                             date: {since: $from till: $till },
-
-
                             sender:{is: $address}
                             currency:{is: $currency}
                           ) {
@@ -60,13 +56,11 @@
 
                             amount
                             transfers: count
-                            txs: count(uniq: txs)
                           }
 
 
                         }
                       }`);
-
         new widgets.template('#graph', query, '', {
             title: '<%= t('tabs.address.graph.name') %>',
             callback: function(domNode, data){
@@ -99,7 +93,7 @@
                         let g = this;
                         let prepareEdge = function(edge){
                             let currency_name = currency;//edge.currency.symbol;
-                            let width_counts = Math.log(edge.transfers)+1;
+                            // let width_counts = Math.log(edge.transfers)+1;
                             let width = (edge.amount > 1) ? 1.5*Math.log10(edge.amount)+1 : 1;
                             let value = parseFloat(edge.amount)<=1e-6 ? edge.amount : _n(edge.amount).format('0.0000a');
 
