@@ -7,6 +7,14 @@
       </div>
     </div>
   </div>
+  <div class="col-12 col-lg-12 mb-4">
+    <div class="card">
+      <div class="card-header">Money flow</div>
+      <div class="card-body" style="padding: 0">
+        <div id="sankey-graph" ></div>
+      </div>
+    </div>
+  </div>
 <script>
     $(document).ready(function() {
         const query = new graphs.query(`
@@ -79,6 +87,21 @@ query ( $address: String!, $limit: Int!, $currency: String!, $from: ISO8601DateT
             end
             "{address:\"#{cur.address}\",token_id:\"#{cur.token_id}\",symbol:\"#{cur.symbol}\",name:\"#{cur.name}\",search:\"#{value}\"}"
             }.join(',').html_safe %>],
+        })
+
+        new graphs.address_sankey('#sankey-graph', query, {
+            theme: '<%= @theme %>',
+            currencies: [<%= @currencies.collect{|cur|
+            if cur.token_id == '0' and cur.address == '-'
+              value = cur.symbol
+            elsif cur.token_id == '0'
+              value = cur.address
+            else
+              value = cur.token_id
+            end
+            "{address:\"#{cur.address}\",token_id:\"#{cur.token_id}\",symbol:\"#{cur.symbol}\",name:\"#{cur.name}\",search:\"#{value}\"}"
+            }.join(',').html_safe %>],
+            dependent: true,
         })
 
         queryWithTimeRange(rr, query, <%= @from.html_safe %>, <%= @till.html_safe %>, {"limit": 10, "offset": 0, "address": "<%= @address %>", "currency": "<%= @currencies.first && (@currencies.first.address == '-' ? @currencies.first.symbol : @currencies.first.address) %>"})
