@@ -10,72 +10,72 @@
 </div>
 
 <script>
+  $(document).ready(function() {
 
-    $(document).ready(function() {
-      var query = new widgets.query(
-        `
-          query ($network: HederaNetwork!, $hash: String!) {
-            hedera(network: $network) {
-              transactions(transactionHash:{is: $hash}) {
-                maxFee
-                transactionFee
-                feeCurrency {
-                  name
-                }
-                payerAccount {
-                  id
-                }
-                nodeAccount {
-                  id
-                }
-                consensusTimestamp {
-                  time
-                }
-                success
-                transactionType
-                memo
-              }
+    const qraphql_query = `
+      query ($network: HederaNetwork!, $hash: String!) {
+        hedera(network: $network) {
+          transactions(transactionHash:{is: $hash}) {
+            maxFee
+            transactionFee
+            feeCurrency {
+              name
             }
+            payerAccount {
+              id
+            }
+            nodeAccount {
+              id
+            }
+            consensusTimestamp {
+              time
+            }
+            success
+            transactionType
+            memo
           }
-        `
-      );
+        }
+      }
+    `.trim();
 
-      new widgets.table('#tx_attributes', query, 'hedera.transactions', {
-        title: '<%= t('widgets.headers.tx_info') %>',
-        renderData: function (data) {
-          item = data[0];
-          return !item ? [] : [
-            { name: '<%= t('widgets.titles.account') %>', value: item.payerAccount.id },
-            { name: '<%= t('widgets.titles.node') %>', value: item.nodeAccount.id },
-            { name: '<%= t('widgets.titles.consensus_timestamp') %>', value: item.consensusTimestamp.time },
-            { name: '<%= t('widgets.titles.success') %>', value: item.success },
-            { name: '<%= t('widgets.titles.transaction_type') %>', value: item.transactionType },
-            { name: '<%= t('widgets.titles.memo') %>', value: item.memo },
-            { name: '<%= t('widgets.titles.total_amount') %>', value: item.maxFee + ' <%= @network[:currency] %>' },
-            { name: '<%= t('widgets.titles.transaction_fee') %>', value: item.transactionFee + ' <%= @network[:currency] %>'},
-          ];
+    const query = new widgets.query(qraphql_query);
+
+    new widgets.table('#tx_attributes', query, 'hedera.transactions', {
+      title: '<%= t('widgets.headers.tx_info') %>',
+      renderData: function (data) {
+        item = data[0];
+        return !item ? [] : [
+          { name: '<%= t('widgets.titles.account') %>', value: item.payerAccount.id },
+          { name: '<%= t('widgets.titles.node') %>', value: item.nodeAccount.id },
+          { name: '<%= t('widgets.titles.consensus_timestamp') %>', value: item.consensusTimestamp.time },
+          { name: '<%= t('widgets.titles.success') %>', value: item.success },
+          { name: '<%= t('widgets.titles.transaction_type') %>', value: item.transactionType },
+          { name: '<%= t('widgets.titles.memo') %>', value: item.memo },
+          { name: '<%= t('widgets.titles.total_amount') %>', value: item.maxFee + ' <%= @network[:currency] %>' },
+          { name: '<%= t('widgets.titles.transaction_fee') %>', value: item.transactionFee + ' <%= @network[:currency] %>'},
+        ];
+      },
+      dataOptions: [
+        {
+          title: '<%= t('widgets.titles.attribute') %>',
+          type: 'string',
+          path: 'name',
+          style: 'width: 150px',
+          html_class: 'text-info font-weight-bold'
         },
-        dataOptions: [
-          {
-            title: '<%= t('widgets.titles.attribute') %>',
-            type: 'string',
-            path: 'name',
-            style: 'width: 150px',
-            html_class: 'text-info font-weight-bold'
-          },
-          {
-            title: '<%= t('widgets.titles.property_value') %>',
-            type: 'string-ellipsis',
-            path: 'value',
-            urlCallbackName: 'property_value_path'
-          },
-        ]
-      });
-
-      query.request({
-        hash: '<%= @hash %>',
-        network: '<%= @network[:network] %>'
-      });
-
+        {
+          title: '<%= t('widgets.titles.property_value') %>',
+          type: 'string-ellipsis',
+          path: 'value',
+          urlCallbackName: 'property_value_path'
+        },
+      ]
     });
+
+    query.request({
+      hash: '<%= @hash %>',
+      network: '<%= @network[:network] %>'
+    });
+
+  });
 </script>
