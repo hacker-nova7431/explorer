@@ -26,7 +26,9 @@
             smartContractAddress {
               address
             }
-            type
+            smartContractMethod {
+              signature
+            }
           }
         }
       }
@@ -54,15 +56,15 @@
           path: 'smartContractAddress.address'
         },
         {
-          title: '<%= t('widgets.titles.type') %>',
+          title: '<%= t('widgets.titles.method') %>',
           type: 'string',
-          path: 'type'
+          path: 'smartContractMethod.signature'
         }
       ]
     });
 
     query.request({
-      id: '<%= @tx_id %>',
+      id: '<%= @tx_hash %>',
       network: '<%= params['network']['network'] %>'
     });
   });
