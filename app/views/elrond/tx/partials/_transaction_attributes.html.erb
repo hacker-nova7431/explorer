@@ -64,14 +64,34 @@
         return !item ? [] : [
             {name: '<%= t('widgets.titles.timestamp') %>', value: item.time.time},
             {name: '<%= t('widgets.titles.height') %>', value: item.senderBlock.height},
-            {name: '<%= t('widgets.titles.block_hash') %>', value: item.senderBlock.hash},
+            {
+              name: '<%= t('widgets.titles.block_hash') %>',
+              value: item.senderBlock.hash,
+              senderBlockHash: item.senderBlock.hash
+            },
             {name: '<%= t('widgets.titles.hash') %>', value: item.hash},
             {name: '<%= t('widgets.titles.status') %>', value: item.status},
-            {name: '<%= t('widgets.titles.miniblock_hash') %>', value: item.miniblock.hash},
-            {name: '<%= t('widgets.titles.sender') %>', value: item.sender.address},
-            {name: '<%= t('widgets.titles.sender_shard') %>', value: item.senderShard},
-            {name: '<%= t('widgets.titles.receiver') %>', value: item.receiver.address},
-            {name: '<%= t('widgets.titles.receiver_shard') %>', value: item.receiverShard},
+            {
+                name: '<%= t('widgets.titles.miniblock_hash') %>',
+                value: item.miniblock.hash,
+                miniblockHash: item.miniblock.hash
+              },
+            {
+              name: '<%= t('widgets.titles.sender') %>', value: item.sender.address,
+              address: item.sender.address
+            },
+            {
+              name: '<%= t('widgets.titles.sender_shard') %>', value: item.senderShard,
+              shard_id: item.senderShard
+            },
+            {
+              name: '<%= t('widgets.titles.receiver') %>', value: item.receiver.address,
+              address: item.sender.address
+            },
+            {
+              name: '<%= t('widgets.titles.receiver_shard') %>', value: item.receiverShard,
+              shard_id: item.receiverShard
+            },
             {name: '<%= t('widgets.titles.value') %>', value: item.value + <%= render partial: 'ethereum/data_currency_with_amount_usd.text', locals: {currency: 'item.amount'} %>},
             {name: '<%= t('widgets.titles.fee') %>', value: item.fee + <%= render partial: 'ethereum/data_currency_with_amount_usd.text', locals: {currency: 'item.fee', amount: 'item.fee_usd'} %>},
             {name: '<%= t('widgets.titles.gas_limit') %>', value: item.gasLimit},
@@ -93,7 +113,8 @@
           {
             title: '<%= t('widgets.titles.property_value') %>',
             type: 'string-ellipsis',
-            path: 'value'
+            path: 'value',
+            urlCallbackName: 'property_value_path'
           },
         ]
     });
