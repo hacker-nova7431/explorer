@@ -18,7 +18,7 @@
           blocks(
             options: {desc: "timestamp.time", limit: $limit, offset: $offset}
             date: {since: $from, till: $till} 
-            workchain: {is: -1}
+            blockWorkchain: {is: -1}
             shardedBlockWorkchain: {is: -1}
           ) {
             timestamp {
