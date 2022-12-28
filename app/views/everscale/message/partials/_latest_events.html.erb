@@ -27,7 +27,10 @@
             smartContractMethod {
               signature
             }
-            smartContractAddress
+            smartContractAddress {
+              address
+              annotation
+            }
           }
         }
       }
@@ -51,15 +54,15 @@
           urlCallbackName: 'transaction_hash_path'
         },
         {
+          title: '<%= t('widgets.titles.smart_contract_address') %>',
+          type: 'string-ellipsis',
+          path: ['smartContractAddress.annotation', 'smartContractAddress.address'],
+          urlCallbackName: 'smart_contract_path'
+        },
+        {
           title: '<%= t('widgets.titles.signature') %>',
           type: 'string',
           path: 'smartContractMethod.signature'
-        },
-        {
-          title: '<%= t('widgets.titles.smart_contract_addess') %>',
-          type: 'string-ellipsis',
-          path: 'smartContractAddress',
-          urlCallbackName: 'sender_address_path'
         },
       ]
     });
