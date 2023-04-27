@@ -30,16 +30,16 @@ export default class BootstrapCardComponent {
 			const cardElement = this.createElementWithClasses('div', 'card', 'mb-3');
 			const card = this.createElementWithClasses('div', 'row', 'g-0');
 			cardElement.style.width = '640px'
-			const cardImg = this.createElementWithClasses('div', 'col-md-4');
-			const cardBodyWrapper = this.createElementWithClasses('div', 'col-md-8');
+			const cardImg = this.createElementWithClasses('div', 'col-md-2');
+			const cardBodyWrapper = this.createElementWithClasses('div', 'col-md-10');
 			const cardBody = this.createElementWithClasses('div', 'card-body');
 			cardBody.style.display = 'flex';
 
-			const startColumnDiv = this.createElementWithClasses('div', 'col-md-4', 'align-items-start');
-			const endColumnDiv = this.createElementWithClasses('div', 'col-md-8', 'align-items-end');
+			const startColumnDiv = this.createElementWithClasses('div', 'col-md-6', 'align-items-start');
+			const endColumnDiv = this.createElementWithClasses('div', 'col-md-6', 'align-items-end');
 
 			this.config.columns.forEach((column) => {
-				if (column.name) {
+				if (column.name && typeof column.name =='string') {
 				const cardTitle = this.createElementWithClasses('div', 'card-title');
 				const span = this.createTextElement('span', column.name);
 				cardTitle.appendChild(span);
@@ -54,6 +54,21 @@ export default class BootstrapCardComponent {
 					const spanText = this.createTextElement('span', column.cell(rowData));
 					cardText.appendChild(spanText);
 					endColumnDiv.appendChild(cardText);
+				};
+				}
+				if (column.name && typeof column.name =='function') {
+				const cardTitle = this.createElementWithClasses('div', 'card-title');
+				startColumnDiv.appendChild(cardTitle);
+				if(column.rendering){
+					const cardText = this.createElementWithClasses('div', 'card-title', 'col', 'ellipsis');
+					const spanText = column.rendering(column.cell(rowData)) ;
+					cardText.appendChild(spanText);
+					startColumnDiv.appendChild(cardText);
+				} else{
+					const cardText = this.createElementWithClasses('div', 'card-title', 'col', 'ellipsis');
+					const spanText = this.createTextElement('span', column.name(rowData));
+					cardText.appendChild(spanText);
+					startColumnDiv.appendChild(cardText);
 				};
 				}
 
