@@ -1,5 +1,5 @@
 export default class TradingGraphsComponent {
-  constructor(element, variables) {
+  constructor(element, variables,getNewDataForQuery) {
     this.container = element;
     this.config = this.configuration();
     this.symbol = null;
@@ -9,7 +9,9 @@ export default class TradingGraphsComponent {
     this.allData = [];
     this.widget = null;
     this.minuteBars = [];
-    this.wrapper = document.createElement('div')
+    this.wrapper = document.createElement('div');
+    this.getNewDataForQuery = getNewDataForQuery;
+    this.interval = this.config.interval
 
   }
   initWidget(symbolName) {
@@ -19,27 +21,26 @@ export default class TradingGraphsComponent {
       supports_time: true,
       supported_resolutions: ['1', '5', '15', '30', '60', 'D', '2D', '3D', 'W', '3W', 'M', '6M'],
       // supported_resolutions: [ '15'],
-      intraday_multipliers: ['15'],
+      intraday_multipliers: ['1', '5', '15', '30', '60', 'D', '2D', '3D', 'W', '3W', 'M', '6M'],
     };
     this.widget = new TradingView.widget({
       container:  this.wrapper,
       locale: 'en',
       library_path: '/charting_library/',
-      // width: 1000,
-      // height: 600,
       time_frames: [
-        {text: '3m', resolution: '15', description: 'All'},
-        {text: '1m', resolution: '15', description: '1 Month'},
-        {text: '1w', resolution: '15', description: '1 week'},
-        {text: '1d', resolution: '15', description: '1 day'},
+        { text: "1D", resolution: "15", description: "1 Day" },
+        { text: "5D", resolution: "60", description: "5 Days" },
+        // { text: "1M", resolution: "D", description: "1 Month" },
+        { text: "3M", resolution: "60", description: "3 Days" },
+        { text: "6M", resolution: "W", description: "6 Months" },
+        { text: "1Y", resolution: "M", description: "1 Year" },
+        // { text: "ALL", resolution: "6M", description: "All" },
       ],
       datafeed: {
         onReady: callback => {
-          // console.log('[onReady]: Method call');
           setTimeout(() => callback(configurationData));
         },
         resolveSymbol: (symbolName, onSymbolResolvedCallback, onResolveErrorCallback, extension) => {
-          // console.log('[resolveSymbol]: Method call', symbolName);
           const splitSymbol = symbolName.split(/[:/]/);
           setTimeout(() => {
             const symbolInfo = {
@@ -47,8 +48,6 @@ export default class TradingGraphsComponent {
               description: '',
               session: '24x7',
               timezone: 'Etc/UTC',
-              // exchange: splitSymbol[0],
-              // listed_exchange: splitSymbol[0],
               has_intraday: true,
               has_seconds: true,
               has_daily: true,
@@ -63,12 +62,87 @@ export default class TradingGraphsComponent {
           }, 0);
         },
         getBars: async (symbolInfo, resolution, periodParams, onHistoryCallback, onErrorCallback, firstDataRequest) => {
-          // console.log('[getBars]: Method call', symbolInfo);
-          // console.log('periodParams', periodParams);
-  
+          console.log('[getBars]: Method call', symbolInfo);
+          console.log('periodParams', periodParams);
+          console.log('%%%%%%%%% resolution %%%%%%%%', resolution)
+          this.interval = resolution
+         
+            const till = new Date().toISOString().slice(0, 10);
+           const tillDate = new Date(till);
+         if(resolution === '1'){
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth(), tillDate.getDate() - 5); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolution, from, till)
+            console.log('from',from, 'till',till)
+          }
+          if(resolution === '5'){
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth(), tillDate.getDate() - 30); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolution, from, till)
+          }
+          if(resolution === '15'){
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 3, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolution, from, till)
+          }
+          if(resolution === '30'){
+             const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 6, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolution, from, till)
+          }
+          if(resolution === '60'){
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 13, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolution, from, till)
+          }
+          if(resolution === '1D'){
+            const resolutionToMinutes = 1440
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 85, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+          if(resolution === '2D'){
+           const  resolutionToMinutes = 2880
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 500, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+          if(resolution === '3D'){
+            const resolutionToMinutes = 4320
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 20, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+          if(resolution === 'W'){
+            const resolutionToMinutes = 10080
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 30, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+          if(resolution === '3W'){
+            const resolutionToMinutes = 30240
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 40, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+          if(resolution === 'M'){
+            const resolutionToMinutes = 43829
+            const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 50, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+          if(resolution === '6M'){
+            const resolutionToMinutes = 262974
+           const fromDate = new Date(tillDate.getFullYear(), tillDate.getMonth() - 70, tillDate.getDate()); 
+            const from = fromDate.toISOString().slice(0, 10);
+            const newData = await this.getNewDataForQuery(resolutionToMinutes, from, till)
+          }
+
           const arr = this.allData;
+            console.log('  ===================newData', arr);
+            console.log('  ===================variables', variables);
+
           let bars = [];
-          // console.log('arr', arr);
           arr.forEach(bar => {
             if (bar.time / 1000 >= periodParams.from && bar.time / 1000 < periodParams.to) {
               bars = [
@@ -84,15 +158,11 @@ export default class TradingGraphsComponent {
               ];
             }
           });
-          // console.log('bars', bars);
           bars.length > 0 ? onHistoryCallback(bars, {noData: false}) : onHistoryCallback([], {noData: true});
         },
         subscribeBars: (symbolInfo, resolution, onRealtimeCallback, subscriberUID, onResetCacheNeededCallback) => {
-          // console.log('[subscribeBars]: Method call with subscriberUID:', subscriberUID);
-
-          this.lastBar = setInterval(() => {
+          setInterval(() => {
             const latestData = this.allData[this.allData.length - 1];
-
             if (JSON.stringify(this.lastData) !== JSON.stringify(latestData)) {
               this.lastData = latestData;
               const currentCandle = {
@@ -107,34 +177,32 @@ export default class TradingGraphsComponent {
               if (this.allData.length > 1 && this.allData[this.allData.length - 2].time === latestData.time) {
                 this.allData[this.allData.length - 2] = currentCandle;
               }
-
               onRealtimeCallback(currentCandle);
             }
           }, 1000);
         },
 
         unsubscribeBars: subscriberUID => {
-          // console.log('subscriberUID', subscriberUID);
-          // console.log('[unsubscribeBars]: Method call with subscriberUID:', subscriberUID);
-          if (this.lastBar !== null) {
-            clearInterval(this.lastBar);
-            this.lastBar = null;
-            this.lastData = null;
-          }
+          // if (this.lastBar !== null) {
+            clearInterval(this.interval);
+
+          //   this.lastBar = null;
+          //   this.lastData = null;
+          // }
         },
       },
       symbol: this.symbol,
-      interval: this.config.interval, 
+      interval: this.interval, 
       disabled_features: ['header_symbol_search','header_compare'],
       fullscreen: false,
       autosize: true,
-      debug: false,
+      debug: true,
     });
   }
 
   onData(data, sub) {
+    console.log('this.interval',this.interval)
     const symbolName = data.symbol;
-    
     this.symbol = `${this.config.token1(data)} / ${this.config.token2(data)}`;
     if (this.widget === null) {
       this.wrapper.style.height = '600px'
@@ -142,12 +210,11 @@ export default class TradingGraphsComponent {
       this.initWidget(symbolName);
     }
     const newData = this.getBitqueryData(data);
-
     if (newData.length > 1) {
       this.allData = newData;
     } else if (newData.length === 1) {
       const newBar = newData[0];
-      if (this.allData.length === 0 || newBar.time >= this.allData[this.allData.length - 1].time + this.config.interval * 60 * 1000) {
+      if (this.allData.length === 0 || newBar.time >= this.allData[this.allData.length - 1].time + this.interval * 60 * 1000) {
         const bar15min = this.create15MinuteBar([newBar]);
         this.allData.push(bar15min);
       } else {
@@ -168,31 +235,26 @@ export default class TradingGraphsComponent {
     return {time, open, high, low, close, volume};
   }
 
+  getBitqueryData(data) {
+    let tradeBlock = this.config.topElement(data);
+    tradeBlock = tradeBlock.sort((a, b) => {
+      return new Date(a.Block.Time).getTime() - new Date(b.Block.Time).getTime();
+    });
 
-
-getBitqueryData(data) {
-  let tradeBlock = this.config.topElement(data);
-
-  tradeBlock = tradeBlock.sort((a, b) => {
-    return new Date(a.Block.Time).getTime() - new Date(b.Block.Time).getTime();
-  });
-
-  const resultData = tradeBlock.map((item, index) => {
-    const previousClose = index > 0 ? tradeBlock[index - 1].Trade.close : item.Trade.open;
-    return {
-      time: new Date(item.Block.Time).getTime(),
-      low: item.Trade.low,
-      high: item.Trade.high,
-      // open: item.Trade.open,
-      open: previousClose,
-      close: item.Trade.close,
-      volume: parseFloat(item.volume),
-    };
-  });
-
-  // console.log('resultData', resultData);
-
-  return resultData;
-}
+    const resultData = tradeBlock.map((item, index) => {
+      const previousClose = index > 0 ? tradeBlock[index - 1].Trade.close : item.Trade.open;
+      return {
+        time: new Date(item.Block.Time).getTime(),
+        low: item.Trade.low,
+        high: item.Trade.high,
+        // open: item.Trade.open,
+        open: previousClose,
+        close: item.Trade.close,
+        volume: parseFloat(item.volume),
+      };
+    });
+console.log('####### resultData ########',resultData)
+    return resultData;
+  }
 
 }
