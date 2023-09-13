@@ -19,3 +19,4 @@ export default function renderNumbers(data) {
 
     return div;
 }
+
