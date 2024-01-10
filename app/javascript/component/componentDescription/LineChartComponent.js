@@ -19,6 +19,10 @@ export default class LineChartComponent {
         if (this.config.title && data) {
             await this.getTitle(data)
         }
+        if(this.config.topElement(data).length===0){
+            this.container.textContent = 'No Data'
+            return
+        }
         const parentTextColor = window.getComputedStyle(this.container.parentElement, null).getPropertyValue('color')
         const darkTheme = {
             titleTextStyle: { color: parentTextColor },
@@ -36,8 +40,6 @@ export default class LineChartComponent {
             vAxis: {
                 textStyle : { color: parentTextColor },
                 titleTextStyle: { color: parentTextColor },
-                ...(this.config.options.vAxis && this.config.options.vAxis.minValue !== undefined && { minValue: this.config.options.vAxis.minValue })
-
             },
             legend: {
                 textStyle: { color: parentTextColor }
