@@ -10,7 +10,6 @@ export default function renderNumbersWithCurrency(data, variables, chainId) {
     span.setAttribute('title', data);
 
     div.appendChild(span);
-
     const spanCurrency = document.createElement('span');
     spanCurrency.textContent = WidgetConfig.getCurrency(chainId);
     container.appendChild(div);
